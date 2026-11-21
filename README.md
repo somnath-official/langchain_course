@@ -4,11 +4,12 @@ A practical Python workspace for learning LangChain through a set of focused exa
 
 ## Examples
 
-| Example | Description |
-| --- | --- |
-| [`01_basic_app`](./01_basic_app) | Sends a biography to a language model and asks LangChain to produce a short summary and two interesting facts. Demonstrates prompt templates, chat models, and chain syntax. |
+| Example | Status | Description |
+| --- | --- | --- |
+| [`01_basic_app`](./01_basic_app/README.md) | Ready | Sends biographical information to a language model to produce a concise summary and two interesting facts. Demonstrates LCEL chain syntax (`prompt \| llm`), prompt templates, and modular chat model provider switching (Groq, Gemini, OpenAI, Ollama). |
+| [`02_langchain_react_agent`](./02_langchain_react_agent) | In Progress | Implementation of a ReAct (Reasoning + Acting) agent with LangChain. |
 
-Additional examples can be added to the repository root as separate numbered directories.
+Each example directory contains its own dedicated `README.md` with in-depth implementation notes, architectural breakdown, and execution guides.
 
 ## Technology Stack
 
@@ -108,14 +109,18 @@ langchain-course/
 ├── pyproject.toml
 ├── uv.lock
 ├── README.md
-└── 01_basic_app/
-    ├── main.py
-    ├── README.md
-    └── models/
-        ├── gemini.py
-        ├── groq.py
-        ├── ollama.py
-        └── openai.py
+├── 01_basic_app/
+│   ├── README.md
+│   ├── main.py
+│   ├── libs/
+│   │   ├── information.py
+│   │   └── prompt_template.py
+│   └── models/
+│       ├── gemini.py
+│       ├── groq.py
+│       ├── ollama.py
+│       └── openai.py
+└── 02_langchain_react_agent/
 ```
 
 ## Available Dependencies
