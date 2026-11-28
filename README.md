@@ -1,15 +1,15 @@
 # LangChain Course
 
-A practical Python workspace for learning LangChain through a set of focused example applications. The project uses Python 3.12, `uv` for dependency and environment management, LangChain chat-model integrations, and environment variables for provider credentials.
+A practical Python workspace for learning LangChain through focused, standalone example applications. Each example manages its own Python 3.12 environment with `uv`, LangChain chat-model integrations, and `.env` provider credentials.
 
 ## Examples
 
 | Example | Status | Description |
 | --- | --- | --- |
-| [`01_basic_app`](./01_basic_app/README.md) | Ready | Sends biographical information to a language model to produce a concise summary and two interesting facts. Demonstrates LCEL chain syntax (`prompt \| llm`), prompt templates, and modular chat model provider switching (Groq, Gemini, OpenAI, Ollama). |
-| [`02_langchain_react_agent`](./02_langchain_react_agent) | In Progress | Implementation of a ReAct (Reasoning + Acting) agent with LangChain. |
+| [`01_basic_app`](./01_basic_app/README.md) | Ready | Sends biographical information to a language model to produce a concise summary and two interesting facts. Demonstrates LCEL chain syntax (`prompt \| llm`), prompt templates, and modular chat model provider switching via `llm.py` (Groq, Gemini, OpenAI, Ollama). |
+| [`02_search_agent`](./02_search_agent/README.md) | Ready | Builds a tool-calling agent using `langchain.agents.create_agent` and a custom `@tool` `search` function to answer queries (defaults to local Ollama). |
 
-Each example directory contains its own dedicated `README.md` with in-depth implementation notes, architectural breakdown, and execution guides.
+Each example directory contains its own `README.md`, `pyproject.toml`, `uv.lock`, and `.env.example` with dedicated setup and execution instructions.
 
 ## Technology Stack
 
@@ -17,10 +17,11 @@ Each example directory contains its own dedicated `README.md` with in-depth impl
 - [uv](https://docs.astral.sh/uv/) for virtual environments and dependency management
 - LangChain 1.x
 - LangChain provider integrations:
-  - OpenAI
-  - Google Gemini
-  - Groq
-  - Ollama
+  - OpenAI (`langchain-openai`)
+  - Google Gemini (`langchain-google-genai`)
+  - Groq (`langchain-groq`)
+  - Ollama (`langchain-ollama`)
+- Tavily search packages (`langchain-tavily`, `tavily-python`) in `02_search_agent`
 - `python-dotenv` for loading `.env` configuration
 - LangSmith for optional tracing
 - Black and isort for Python formatting
@@ -38,79 +39,73 @@ uv --version
 python --version
 ```
 
-## Installation
+## Installation & Environment Setup
 
-Clone or download the repository, then run:
+Each example is an independent `uv` project. Navigate into the example directory you want to run, install dependencies, and configure its `.env` file:
 
 ```bash
-cd langchain-course
+cd 01_basic_app   # or 02_search_agent
 uv sync
-```
-
-`uv sync` reads `pyproject.toml` and `uv.lock`, creates or updates `.venv`, and installs the project dependencies.
-
-To activate the environment manually:
-
-```bash
-source .venv/bin/activate
-```
-
-On Windows PowerShell:
-
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-## Environment Configuration
-
-Copy the example environment file:
-
-```bash
 cp .env.example .env
 ```
 
-Edit `.env` and add only the credentials needed by the provider you intend to use:
+`uv sync` reads the example's `pyproject.toml` and `uv.lock`, creates or updates its local `.venv`, and installs its dependencies.
+
+Edit `.env` inside that example directory and add only the credentials needed by the provider or tools you intend to use:
 
 ```dotenv
 # OpenAI
-OPENAI_API_KEY=your-openai-api-key
+OPENAI_API_KEY=your-api-key
 
 # Google Gemini
-GOOGLE_API_KEY=your-google-api-key
+GOOGLE_API_KEY=your-api-key
 
 # Groq
-GROQ_API_KEY=your-groq-api-key
+GROQ_API_KEY=your-api-key
 
 # Optional LangSmith tracing
-LANGSMITH_TRACING=true
-LANGSMITH_API_KEY=your-langsmith-api-key
-LANGSMITH_PROJECT=langchain-course
+LANGSMITH_TRACING=false
+LANGSMITH_API_KEY=your-api-key
+LANGSMITH_PROJECT=01_basic_app
+
+# Tavily (in 02_search_agent/.env.example)
+TAVILY_API_KEY=your-api-key
 ```
 
-Provider setup links are included in `.env.example`. Never commit `.env`; the repository's `.gitignore` excludes local environment files.
+Provider setup links are included in each example's `.env.example`. Never commit `.env`; the repository's `.gitignore` excludes local environment files.
 
 ## Running the Course Examples
 
-Run an example from the repository root:
+Run an example from its directory:
 
 ```bash
-uv run python 01_basic_app/main.py
+cd 01_basic_app
+uv run python main.py
 ```
 
-The basic app currently uses Groq by default. It loads `.env`, builds a `PromptTemplate`, pipes it into a chat model, invokes the chain, and prints `response.content`.
+Or run it from the repository root using `--directory`:
+
+```bash
+uv run --directory 01_basic_app python main.py
+uv run --directory 02_search_agent python main.py
+```
+
+- `01_basic_app` uses Groq by default (configured in `01_basic_app/llm.py`).
+- `02_search_agent` uses local Ollama by default (configured in `02_search_agent/agent.py`).
 
 ## Project Structure
 
 ```text
 langchain-course/
-├── .env.example
 ├── .gitignore
-├── .python-version
-├── pyproject.toml
-├── uv.lock
 ├── README.md
 ├── 01_basic_app/
+│   ├── .env.example
+│   ├── .python-version
+│   ├── pyproject.toml
+│   ├── uv.lock
 │   ├── README.md
+│   ├── llm.py
 │   ├── main.py
 │   ├── libs/
 │   │   ├── information.py
@@ -120,27 +115,25 @@ langchain-course/
 │       ├── groq.py
 │       ├── ollama.py
 │       └── openai.py
-└── 02_langchain_react_agent/
+└── 02_search_agent/
+    ├── .env.example
+    ├── .python-version
+    ├── pyproject.toml
+    ├── uv.lock
+    ├── README.md
+    ├── agent.py
+    ├── main.py
+    ├── tools.py
+    └── models/
+        ├── gemini.py
+        ├── groq.py
+        ├── ollama.py
+        └── openai.py
 ```
-
-## Available Dependencies
-
-The root dependencies are declared in `pyproject.toml`:
-
-| Package | Purpose |
-| --- | --- |
-| `langchain` | Core LangChain APIs |
-| `langchain-openai` | OpenAI chat models |
-| `langchain-google-genai` | Google Gemini chat models |
-| `langchain-groq` | Groq chat models |
-| `langchain-ollama` | Ollama chat models |
-| `python-dotenv` | `.env` loading |
-| `black` | Code formatting |
-| `isort` | Import sorting |
 
 ## Development
 
-Format Python files:
+Inside an example directory, format Python files with:
 
 ```bash
 uv run black .
@@ -154,15 +147,10 @@ uv run python --version
 uv pip list
 ```
 
-When adding a package:
+Add or remove packages in an example:
 
 ```bash
 uv add package-name
-```
-
-When removing a package:
-
-```bash
 uv remove package-name
 ```
 
@@ -170,7 +158,7 @@ uv remove package-name
 
 ### Missing API key
 
-Confirm that `.env` exists in the repository root and contains the key for the active provider. Also ensure that `load_dotenv()` can locate the file from the directory where you launch the script.
+Confirm that `.env` exists inside the example directory you are running and contains the key for the active provider.
 
 ### Ollama connection fails
 
@@ -184,14 +172,14 @@ ollama list
 
 ### Import or module not found
 
-Run commands through `uv`:
+Run commands through `uv` from the example directory (or with `--directory`):
 
 ```bash
 uv sync
-uv run python 01_basic_app/main.py
+uv run python main.py
 ```
 
-Do not use a stale system-wide virtual environment; `uv run` ensures the workspace environment is used.
+Do not use a stale system-wide virtual environment; `uv run` ensures the example's `.venv` is used.
 
 ### Hosted provider model unavailable
 

@@ -16,10 +16,15 @@ This application takes biographical text regarding a person (defined in `libs/in
 
 ```text
 01_basic_app/
+├── .env.example              # Environment variable template
+├── .python-version           # Pinned Python version (3.12)
+├── pyproject.toml            # Project dependencies and metadata
+├── uv.lock                   # Locked dependency versions
 ├── README.md                 # This documentation
+├── llm.py                    # Active LLM provider selection
 ├── main.py                   # Application entrypoint & LCEL pipeline execution
 ├── libs/
-│   ├── information.py        # Input text dataset (e.g., Elon Musk biographical snippet)
+│   ├── information.py        # Input text dataset (Elon Musk biographical snippet)
 │   └── prompt_template.py    # Prompt string template with {information} placeholder
 └── models/
     ├── gemini.py             # Google Gemini configuration (ChatGoogleGenerativeAI)
@@ -43,7 +48,7 @@ given the information {information} about a person I want you to create:
 ```
 
 ### 2. LCEL Composition (`main.py`)
-The pipeline uses LangChain Expression Language's pipe operator (`|`) to bind the prompt template directly to the chat model:
+The pipeline uses LangChain Expression Language's pipe operator (`|`) to bind the prompt template directly to the chat model imported from `llm.py`:
 ```python
 summary_prompt_template = PromptTemplate(
     input_variables=["information"], template=summary_template
@@ -55,8 +60,8 @@ response = chain.invoke(input={"information": information})
 print(response.content)
 ```
 
-### 3. Modular Model Providers (`models/`)
-Each provider is isolated in its own module using `temperature=0` for deterministic outputs:
+### 3. Modular Model Providers (`models/` & `llm.py`)
+Each provider is isolated in its own module and imported into [`llm.py`](./llm.py):
 
 | Provider | File | Model Class | Default Model |
 | --- | --- | --- | --- |
@@ -69,28 +74,30 @@ Each provider is isolated in its own module using `temperature=0` for determinis
 
 ## Prerequisites & Environment Setup
 
-Ensure you have installed the project dependencies from the repository root using `uv`:
+Install dependencies inside `01_basic_app/` using `uv`:
 
 ```bash
+cd 01_basic_app
 uv sync
+cp .env.example .env
 ```
 
-Configure the relevant API keys in the root `.env` file:
+Configure the relevant API keys in `01_basic_app/.env`:
 
 ```dotenv
-# Required if using Groq
-GROQ_API_KEY=your-groq-api-key
+# Required if using OpenAI
+OPENAI_API_KEY=your-api-key
 
 # Required if using Google Gemini
-GOOGLE_API_KEY=your-google-api-key
+GOOGLE_API_KEY=your-api-key
 
-# Required if using OpenAI
-OPENAI_API_KEY=your-openai-api-key
+# Required if using Groq
+GROQ_API_KEY=your-api-key
 
 # Optional LangSmith tracing
-LANGSMITH_TRACING=true
-LANGSMITH_API_KEY=your-langsmith-api-key
-LANGSMITH_PROJECT=langchain-course
+LANGSMITH_TRACING=false
+LANGSMITH_API_KEY=your-api-key
+LANGSMITH_PROJECT=01_basic_app
 ```
 
 If using **Ollama**, ensure the local daemon is running and the model is pulled:
@@ -104,27 +111,24 @@ ollama pull gemma4:latest
 
 ## Running the Application
 
-### From Repository Root (Recommended)
-
-```bash
-uv run python 01_basic_app/main.py
-```
-
-### From `01_basic_app` Directory
+### From `01_basic_app` Directory (Recommended)
 
 ```bash
 cd 01_basic_app
 uv run python main.py
 ```
 
-> [!NOTE]
-> `python-dotenv` searches upward for `.env`, so running from either the repository root or the `01_basic_app` directory automatically discovers the root `.env` file.
+### From Repository Root
+
+```bash
+uv run --directory 01_basic_app python main.py
+```
 
 ---
 
 ## Switching LLM Providers
 
-`main.py` defaults to Groq (`llm = groq_llm`). To switch providers, update the model assignment in [`main.py`](./main.py#L19):
+[`llm.py`](./llm.py) defaults to Groq (`llm = groq_llm`). To switch providers, update the model assignment in [`llm.py`](./llm.py#L6):
 
 ```python
 # To use Google Gemini:
@@ -160,12 +164,12 @@ Elon Musk is an entrepreneur, investor, and business executive who leads compani
 ## Troubleshooting
 
 ### `AuthenticationError` / Missing API Key
-- Confirm that the root `.env` file contains the valid key for the chosen provider (`GROQ_API_KEY`, `GOOGLE_API_KEY`, or `OPENAI_API_KEY`).
-- Check that the model assignment in `main.py` corresponds to the provider whose API key you configured.
+- Confirm that `01_basic_app/.env` exists and contains the valid key for the chosen provider (`GROQ_API_KEY`, `GOOGLE_API_KEY`, or `OPENAI_API_KEY`).
+- Check that the model assignment in `llm.py` corresponds to the provider whose API key you configured.
 
 ### Ollama Connection Refused
 - If using `ollama_llm`, check whether Ollama is active with `ollama list`.
 - Make sure the target model is installed: `ollama pull gemma4:latest`.
 
 ### ModuleNotFoundError
-- Always run the script via `uv run python ...` so the virtual environment dependencies from `pyproject.toml` are available.
+- Always run the script via `uv run python ...` from `01_basic_app/` (or with `--directory 01_basic_app`) so the virtual environment dependencies from `pyproject.toml` are available.

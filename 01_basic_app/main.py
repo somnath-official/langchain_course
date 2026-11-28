@@ -3,6 +3,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from langchain_core.prompts import PromptTemplate
+
 from libs.information import information
 from libs.prompt_template import summary_template
 from llm import llm
