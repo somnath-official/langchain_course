@@ -1,5 +1,7 @@
 from langchain.tools import tool
+from tavily import TavilyClient
 
+tavily = TavilyClient()
 
 @tool
 def search(query: str) -> str:
@@ -11,4 +13,4 @@ def search(query: str) -> str:
         The search result
     """
     print(f"Searching for {query}")
-    return "Kolkata weather is cold now. Temperature is 24C"
+    return tavily.search(query=query)
