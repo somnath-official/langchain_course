@@ -1,3 +1,3 @@
 from langchain_groq import ChatGroq
 
-groq_llm = ChatGroq(temperature=0, model="allam-2-7b")
+groq_llm = ChatGroq(model="allam-2-7b")

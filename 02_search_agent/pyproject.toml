@@ -1,5 +1,5 @@
 [project]
-name = "langchain-course"
+name = "02-langchain-react-agent"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
@@ -8,9 +8,11 @@ dependencies = [
     "black>=26.10.1",
     "isort>=9.0.2",
     "langchain>=1.5.2",
-    "langchain-google-genai>=4.5.2",
+    "langchain-google-genai>=4.5.3",
     "langchain-groq>=1.2.1",
-    "langchain-ollama>=1.1.0",
-    "langchain-openai>=1.8.3",
+    "langchain-ollama>=1.2.0",
+    "langchain-openai>=1.8.5",
+    "langchain-tavily>=0.2.18",
     "python-dotenv>=1.2.4",
+    "tavily-python>=0.8.5",
 ]

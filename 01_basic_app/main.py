@@ -5,18 +5,13 @@ load_dotenv()
 from langchain_core.prompts import PromptTemplate
 from libs.information import information
 from libs.prompt_template import summary_template
-from models.gemini import gemini_llm
-from models.groq import groq_llm
-from models.ollama import ollama_llm
-from models.openai import openai_llm
+from llm import llm
 
 
 def main():
     summary_prompt_template = PromptTemplate(
         input_variables=["information"], template=summary_template
     )
-
-    llm = groq_llm
 
     chain = summary_prompt_template | llm
 
