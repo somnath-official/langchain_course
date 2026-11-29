@@ -1,7 +1,5 @@
 from langchain.tools import tool
-from tavily import TavilyClient
-
-tavily = TavilyClient()
+from tavily_client import tavily_client
 
 @tool
 def search(query: str) -> str:
@@ -13,4 +11,4 @@ def search(query: str) -> str:
         The search result
     """
     print(f"Searching for {query}")
-    return tavily.search(query=query)
+    return tavily_client.search(query=query)
