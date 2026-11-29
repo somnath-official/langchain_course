@@ -8,8 +8,9 @@ from agent import agent
 
 
 def main():
+    query=input("Enter your search query: ")
     result = agent.invoke(
-        {"messages": HumanMessage(content="What is the weather in Kolkata today?")}
+        {"messages": HumanMessage(content=query)}
     )
 
     print(result)
